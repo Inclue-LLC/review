@@ -315,7 +315,7 @@ var BOOT = <?!= bootJson ?>;
     }
     return '<article class="card" data-id="' + h(p.id) + '" data-name="' + h(p.name.toLowerCase()) + '">' +
       '<div class="card-head">' +
-        '<div class="thumb">' + (p.image ? '<img src="' + h(p.image) + '" alt="" loading="lazy">' : h(initial)) + '</div>' +
+        '<div class="thumb" data-initial="' + h(initial) + '">' + (p.image ? '<img src="' + h(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : h(initial)) + '</div>' +
         '<div class="card-body"><p class="pname">' + h(p.name) + '</p>' +
           '<div class="stars" role="radiogroup" aria-label="' + h(p.name) + 'の評価">' + stars + '<span class="rate-label">タップで評価</span></div>' +
         '</div>' +
@@ -335,6 +335,17 @@ var BOOT = <?!= bootJson ?>;
   }
 
   function bindForm() {
+    // 画像が読み込めないとき（リンク違い・共有設定なし）は頭文字を表示
+    $all('.thumb img').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var t = img.parentNode;
+        t.textContent = t.getAttribute('data-initial');
+      });
+    });
+    $all('.hero .logo').forEach(function (img) {
+      img.addEventListener('error', function () { img.remove(); });
+    });
+
     $all('.card').forEach(function (card) {
       var id = card.getAttribute('data-id');
       var starBtns = $all('.star', card);

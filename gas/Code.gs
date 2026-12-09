@@ -69,6 +69,8 @@ function onOpen() {
     .addSeparator()
     .addItem('レビューページのURL・QRコードを表示', 'showLinks')
     .addItem('Ali Reviews用CSVを作成（掲載OK・未対応分）', 'exportAliCsv')
+    .addSeparator()
+    .addItem('ドライブの商品画像・ロゴを表示できるようにする', 'shareDriveImages')
     .addToUi();
 }
 
@@ -195,7 +197,7 @@ function getBrands_(ss) {
         id: String(r[0]).trim(),
         name: String(r[1]),
         color: /^#[0-9a-fA-F]{6}$/.test(String(r[2]).trim()) ? String(r[2]).trim() : '#6B7280',
-        logo: safeUrl_(r[3]),
+        logo: imageUrl_(r[3], 400),
         intro: String(r[4]),
         shopUrl: safeUrl_(r[5])
       };
@@ -209,7 +211,7 @@ function getProducts_(ss, brandId) {
       return {
         id: String(r[1]).trim(),
         name: String(r[2]),
-        image: safeUrl_(r[3]),
+        image: imageUrl_(r[3], 600),
         handle: String(r[4]).trim(),
         order: Number(r[5]) || 9999
       };
@@ -220,6 +222,24 @@ function getProducts_(ss, brandId) {
 function maxFiles_(settings) {
   var n = parseInt(settings['1商品あたりの最大ファイル数'], 10);
   return isNaN(n) ? 4 : Math.max(0, Math.min(10, n));
+}
+
+/**
+ * Googleドライブの共有リンクからファイルIDを取り出す。ドライブのリンクでなければ空文字。
+ * 対応: /file/d/ID/…, open?id=ID, uc?id=ID, thumbnail?id=ID, lh3.googleusercontent.com/d/ID
+ */
+function driveFileId_(v) {
+  var s = String(v || '').trim();
+  if (!/^https:\/\/(drive|docs)\.google\.com\/|^https:\/\/lh3\.googleusercontent\.com\/d\//i.test(s)) return '';
+  var m = s.match(/\/(?:file\/d|d)\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
+  return m ? m[1] : '';
+}
+
+/** 画像URL。ドライブの共有リンクは、そのまま表示できる画像URLに変換する */
+function imageUrl_(v, width) {
+  var id = driveFileId_(v);
+  if (id) return 'https://lh3.googleusercontent.com/d/' + id + '=w' + (width || 600);
+  return safeUrl_(v);
 }
 
 function safeUrl_(v) {
@@ -459,6 +479,54 @@ function notify_(settings, brand, rows, consent) {
   } catch (e) {
     console.error('notify failed', e);
   }
+}
+
+// ──────────────── 管理: ドライブ画像の共有設定 ────────────────
+
+/**
+ * 「商品」シートの商品画像URL・「ブランド」シートのロゴ画像URLのうち、
+ * ドライブのリンクになっている画像を「リンクを知っている全員が閲覧可」にする。
+ * （お客様のスマホで画像を表示するために必要）
+ */
+function shareDriveImages() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var urls = [];
+  rows_(ss, SHEET.PRODUCTS).forEach(function (r) { urls.push({ url: r[3], label: r[2] || r[1] }); });
+  rows_(ss, SHEET.BRANDS).forEach(function (r) { urls.push({ url: r[3], label: (r[1] || r[0]) + '（ロゴ）' }); });
+
+  var ok = 0, already = 0, failed = [];
+  var seen = {};
+  urls.forEach(function (u) {
+    var id = driveFileId_(u.url);
+    if (!id || seen[id]) return;
+    seen[id] = true;
+    try {
+      var f = DriveApp.getFileById(id);
+      if (f.getSharingAccess() === DriveApp.Access.ANYONE_WITH_LINK || f.getSharingAccess() === DriveApp.Access.ANYONE) {
+        already++;
+      } else {
+        f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        ok++;
+      }
+    } catch (e) {
+      failed.push('・' + u.label);
+    }
+  });
+
+  if (ok + already + failed.length === 0) {
+    ui.alert('ドライブのリンクになっている画像はありませんでした。');
+    return;
+  }
+  ui.alert(
+    '画像の共有設定\n\n' +
+    '表示できるように変更：' + ok + '件\n' +
+    'もともと表示できる：' + already + '件' +
+    (failed.length
+      ? '\n\n変更できなかった画像（' + failed.length + '件）：\n' + failed.join('\n') +
+        '\n\nこのスプレッドシートの持ち主がその画像を編集できるか、組織の設定で外部共有が禁止されていないか確認してください。'
+      : '')
+  );
 }
 
 // ──────────────────── 管理: URL・QRコード ────────────────────
