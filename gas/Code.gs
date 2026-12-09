@@ -72,6 +72,7 @@ function onOpen() {
     .addItem('Ali Reviews用CSVを作成（掲載OK・未対応分）', 'exportAliCsv')
     .addSeparator()
     .addItem('ドライブの商品画像・ロゴを表示できるようにする', 'shareDriveImages')
+    .addItem('通知メールのテスト送信', 'testNotify')
     .addToUi();
 }
 
@@ -473,8 +474,11 @@ function getOrCreateFolder_(parent, name) {
 }
 
 function notify_(settings, brand, rows, consent) {
-  var to = settings['通知メールアドレス'];
-  if (!to) return;
+  var to = notifyTo_(settings);
+  if (!to) {
+    console.log('通知メール: 「設定」シートの通知メールアドレスが空のため送信しませんでした');
+    return;
+  }
   try {
     var body = rows.map(function (r) {
       return '・' + r[5] + '　★' + r[7] + (r[8] ? '\n　' + String(r[8]).slice(0, 200) : '') +
@@ -487,8 +491,44 @@ function notify_(settings, brand, rows, consent) {
         '\nショップ掲載: ' + (consent ? 'OK' : '不可') +
         '\n\n' + getSs_().getUrl()
     });
+    console.log('通知メールを送信しました: ' + to);
   } catch (e) {
-    console.error('notify failed', e);
+    console.error('通知メールの送信に失敗しました: ' + to, e);
+  }
+}
+
+/** 通知先。全角カンマ・読点・改行・空白区切りも受け付け、カンマ区切りに整える */
+function notifyTo_(settings) {
+  return String(settings['通知メールアドレス'] || '')
+    .split(/[,，、;；\s]+/)
+    .filter(function (a) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a); })
+    .join(',');
+}
+
+/** メニュー: 通知メールのテスト送信 */
+function testNotify() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var s = readSettings_(ss);
+  if (!('通知メールアドレス' in s)) {
+    ui.alert('「設定」シートに「通知メールアドレス」の行が見つかりません。\nA列の項目名が「通知メールアドレス」になっているか確認してください。');
+    return;
+  }
+  var to = notifyTo_(s);
+  if (!to) {
+    ui.alert('「通知メールアドレス」の値（B列）が空か、メールアドレスとして読み取れません。\n\n今の値：' + (s['通知メールアドレス'] || '（空）'));
+    return;
+  }
+  try {
+    MailApp.sendEmail({
+      to: to,
+      subject: '【テスト】商品レビューの通知メール',
+      body: 'これは商品レビューの通知メールのテストです。\nこのメールが届いていれば、レビューが届いたときにも通知されます。\n\n' + ss.getUrl()
+    });
+    ui.alert('テストメールを送信しました。\n\n宛先：' + to.split(',').join('\n') +
+      '\n\n届かない場合は迷惑メールフォルダも確認してください。\n（自分宛てのメールは「送信済み」にだけ表示されることがあります）\n\n今日あと送れる通数：' + MailApp.getRemainingDailyQuota());
+  } catch (e) {
+    ui.alert('送信に失敗しました。\n\n' + e.message);
   }
 }
 
