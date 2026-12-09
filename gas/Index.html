@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --brand: #6B7280;
+    --brand-soft: #f1f1f3;
+    --ink: #2a2622;
+    --muted: #7b736c;
+    --line: #ebe5df;
+    --bg: #faf7f4;
+    --card: #ffffff;
+    --star: #f5b301;
+    --star-off: #ddd6cf;
+    --danger: #c2410c;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 140px; }
+
+  /* ヘッダー */
+  .hero {
+    background: linear-gradient(160deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 70%, #fff) 100%);
+    color: #fff;
+    padding: 36px 20px 64px;
+    text-align: center;
+    border-radius: 0 0 32px 32px;
+  }
+  .hero .logo { max-height: 64px; max-width: 200px; display: block; margin: 0 auto 10px; border-radius: 12px; background: #fff; padding: 6px; }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: .04em; }
+  .hero .sub { margin: 4px 0 0; font-size: 13px; opacity: .92; letter-spacing: .1em; }
+  .hero p.intro { margin: 14px auto 0; max-width: 460px; font-size: 14px; opacity: .96; white-space: pre-line; }
+
+  .guide {
+    margin: -36px auto 18px; max-width: 720px; position: relative;
+    background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: 0 6px 24px rgba(60, 40, 20, .08);
+    display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--muted);
+  }
+  .guide .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .guide ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+  .guide li { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; font-size: 12px; line-height: 1.3; }
+
+  h2.section { font-size: 15px; margin: 28px 4px 10px; display: flex; align-items: center; gap: 8px; }
+  h2.section::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: var(--brand); }
+  .hint { font-size: 12px; color: var(--muted); font-weight: normal; }
+
+  .search { width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; margin-bottom: 12px; }
+  .search:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+  /* 商品カード */
+  .products { display: grid; gap: 12px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); border: 2px solid transparent;
+    box-shadow: 0 2px 10px rgba(60, 40, 20, .05); overflow: hidden; transition: border-color .2s, box-shadow .2s;
+  }
+  .card.rated { border-color: var(--brand); box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 18%, transparent); }
+  .card-head { display: flex; gap: 14px; padding: 12px; align-items: center; }
+  .thumb { flex: none; width: 84px; height: 84px; border-radius: 14px; background: var(--brand-soft); object-fit: cover; display: grid; place-items: center; color: var(--brand); font-size: 28px; font-weight: 700; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-body { flex: 1; min-width: 0; }
+  .pname { font-weight: 700; font-size: 15px; line-height: 1.4; margin: 0 0 6px; word-break: break-word; }
+  .stars { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+  .star {
+    width: 38px; height: 38px; border: 0; background: none; padding: 3px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .12s;
+  }
+  .star svg { width: 100%; height: 100%; display: block; fill: var(--star-off); transition: fill .12s; }
+  .star.on svg { fill: var(--star); }
+  .star:active { transform: scale(.88); }
+  .star:focus-visible { outline: 2px solid var(--brand); border-radius: 8px; }
+  .rate-label { font-size: 12px; color: var(--muted); margin-left: 6px; min-width: 5em; }
+  .card.rated .rate-label { color: var(--ink); font-weight: 700; }
+
+  .detail { display: none; padding: 0 14px 14px; border-top: 1px dashed var(--line); }
+  .card.rated .detail { display: block; animation: open .25s ease; }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .field-label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+  .opt { font-size: 11px; font-weight: normal; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .req { font-size: 11px; font-weight: normal; color: #fff; background: var(--brand); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  textarea, input[type=text], input[type=email] {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; resize: vertical;
+  }
+  textarea { min-height: 96px; }
+  textarea:focus, input[type=text]:focus, input[type=email]:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+  .count { text-align: right; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .media { display: flex; flex-wrap: wrap; gap: 8px; }
+  .media-item { position: relative; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: #eee; }
+  .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-item .badge { position: absolute; left: 4px; bottom: 4px; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; border-radius: 6px; padding: 0 5px; }
+  .media-item .rm {
+    position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.6); color: #fff; font-size: 15px; line-height: 24px; padding: 0; cursor: pointer;
+  }
+  .add-media {
+    width: 76px; height: 76px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--brand) 50%, #fff);
+    background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; cursor: pointer; font-size: 11px; text-align: center; line-height: 1.3; font-weight: 700;
+  }
+  .add-media span { display: block; font-size: 22px; line-height: 1; }
+  .add-media input { display: none; }
+  .media-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* 送信者情報・掲載同意 */
+  .panel { background: var(--card); border-radius: var(--radius); padding: 4px 16px 16px; box-shadow: 0 2px 10px rgba(60, 40, 20, .05); }
+  .consent {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px; margin-top: 12px; border-radius: var(--radius);
+    background: var(--card); border: 2px solid var(--line); cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .consent.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, #fff); }
+  .switch { flex: none; width: 50px; height: 30px; border-radius: 999px; background: var(--star-off); position: relative; transition: background .2s; margin-top: 2px; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+  .consent.on .switch { background: var(--brand); }
+  .consent.on .switch::after { transform: translateX(20px); }
+  .consent input { position: absolute; opacity: 0; pointer-events: none; }
+  .consent b { display: block; font-size: 15px; }
+  .consent small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.6; }
+  .consent:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .privacy { text-align: center; font-size: 12px; margin-top: 18px; }
+  .privacy a { color: var(--muted); }
+
+  /* 送信バー */
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+  .bar-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .bar-info { font-size: 12px; color: var(--muted); flex: 1; line-height: 1.4; }
+  .bar-info b { display: block; color: var(--ink); font-size: 14px; }
+  .btn {
+    border: 0; border-radius: 999px; padding: 14px 26px; font-weight: 700; font-size: 15px; cursor: pointer;
+    background: var(--brand); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 35%, transparent);
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .35; cursor: default; box-shadow: none; }
+  .btn.ghost { background: #fff; color: var(--brand); border: 2px solid var(--brand); box-shadow: none; }
+
+  .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+
+  /* 進行中モーダル */
+  .overlay { position: fixed; inset: 0; background: rgba(30,20,10,.45); display: none; place-items: center; z-index: 20; padding: 24px; }
+  .overlay.show { display: grid; }
+  .modal { background: #fff; border-radius: 22px; padding: 26px 22px; width: 100%; max-width: 340px; text-align: center; }
+  .spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--brand-soft); border-top-color: var(--brand); margin: 0 auto 14px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .progress { height: 8px; border-radius: 999px; background: var(--brand-soft); overflow: hidden; margin-top: 12px; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+  .modal small { color: var(--muted); display: block; margin-top: 8px; }
+
+  /* 完了・ブランド選択 */
+  .center { text-align: center; padding: 48px 8px; }
+  .done-icon { width: 84px; height: 84px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; margin: 0 auto 18px; font-size: 42px; }
+  .center h2 { margin: 0 0 8px; font-size: 22px; }
+  .center p { color: var(--muted); margin: 0 0 6px; }
+  .receipt { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); margin-top: 14px !important; }
+  .center .btn { margin-top: 22px; display: inline-block; text-decoration: none; }
+  .brand-list { display: grid; gap: 12px; margin-top: 24px; }
+  .brand-link { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: var(--radius); background: #fff; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 17px; box-shadow: 0 2px 10px rgba(60,40,20,.06); border-left: 8px solid var(--c); }
+  .brand-link img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; }
+  .brand-link::after { content: "›"; margin-left: auto; color: var(--c); font-size: 26px; }
+  .empty { text-align: center; color: var(--muted); padding: 32px 8px; background: #fff; border-radius: var(--radius); }
+
+  @media (min-width: 640px) {
+    .products { grid-template-columns: 1fr 1fr; align-items: start; }
+    .hero { padding-top: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+var BOOT = <?!= bootJson ?>;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var LABELS = ['', '不満', 'やや不満', 'ふつう', '満足', 'とても満足'];
+  var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
+  var MAX_COMMENT = 2000;
+  var IMG_MAX_EDGE = 2048;
+
+  var state = {
+    ratings: {},   // productId -> 1..5
+    comments: {},  // productId -> text
+    files: {},     // productId -> [{file, url, kind}]
+    nickname: '',
+    email: '',
+    place: '',
+    consent: false,
+    query: '',
+    startedAt: Date.now()
+  };
+
+  var app = document.getElementById('app');
+
+  function h(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function setBrandColor(c) {
+    document.documentElement.style.setProperty('--brand', c);
+    document.documentElement.style.setProperty('--brand-soft', 'color-mix(in srgb, ' + c + ' 12%, #fff)');
+  }
+
+  function run(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+        reject(new Error((e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, '')));
+      });
+      r[fn].apply(r, args);
+    });
+  }
+
+  // ────────────── ブランド選択（brand 指定なし）──────────────
+  function renderBrandPicker() {
+    setBrandColor('#8a7f75');
+    var base = BOOT.baseUrl || '';
+    app.innerHTML =
+      '<div class="hero"><h1>商品レビュー</h1><p class="sub">REVIEW</p>' +
+      '<p class="intro">ご購入いただいたブランドを選んでください。</p></div>' +
+      '<div class="wrap"><div class="brand-list">' +
+      (BOOT.brands.length ? BOOT.brands.map(function (b) {
+        return '<a class="brand-link" style="--c:' + h(b.color) + '" href="' + h(base + '?brand=' + encodeURIComponent(b.id)) + '">' +
+          (b.logo ? '<img src="' + h(b.logo) + '" alt="">' : '') + h(b.name) + '</a>';
+      }).join('') : '<div class="empty">現在受付中のブランドはありません。</div>') +
+      '</div></div>';
+  }
+
+  // ────────────── レビューフォーム ──────────────
+  function renderForm() {
+    var b = BOOT.brand;
+    setBrandColor(b.color);
+    var many = BOOT.products.length > 8;
+
+    app.innerHTML =
+      '<header class="hero">' +
+        (b.logo ? '<img class="logo" src="' + h(b.logo) + '" alt="' + h(b.name) + '">' : '') +
+        '<h1>' + h(b.name) + '</h1><p class="sub">PRODUCT REVIEW</p>' +
+        (b.intro ? '<p class="intro">' + h(b.intro) + '</p>' : '') +
+      '</header>' +
+      '<div class="wrap">' +
+        '<div class="guide"><ol>' +
+          '<li><span class="num">1</span>★をタップ</li>' +
+          '<li><span class="num">2</span>感想・写真<br>（任意）</li>' +
+          '<li><span class="num">3</span>送信</li>' +
+        '</ol></div>' +
+        '<h2 class="section">ご購入された商品を評価 <span class="hint">いくつでもOK</span></h2>' +
+        (many ? '<input class="search" id="search" type="search" placeholder="商品名で絞り込み" aria-label="商品名で絞り込み">' : '') +
+        '<div class="products" id="products">' +
+          (BOOT.products.length ? BOOT.products.map(cardHtml).join('') : '<div class="empty">現在レビュー受付中の商品はありません。</div>') +
+        '</div>' +
+        '<h2 class="section">あなたについて</h2>' +
+        '<div class="panel">' +
+          '<label class="field-label" for="nickname">ニックネーム<span class="opt" id="nickTag">任意</span></label>' +
+          '<input type="text" id="nickname" maxlength="40" autocomplete="nickname" placeholder="例）さくら">' +
+          '<label class="field-label" for="place">ご購入場所<span class="opt">任意</span></label>' +
+          '<input type="text" id="place" maxlength="60" placeholder="例）○○百貨店、イベント名">' +
+          '<label class="field-label" for="email">メールアドレス<span class="opt">任意・非公開</span></label>' +
+          '<input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="ご連絡が必要な場合のみ使用">' +
+          '<div class="hp" aria-hidden="true"><label>Webサイト<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>' +
+        '</div>' +
+        '<label class="consent" id="consentBox">' +
+          '<input type="checkbox" id="consent">' +
+          '<span class="switch" aria-hidden="true"></span>' +
+          '<span><b>オンラインショップへの掲載OK</b>' +
+          '<small>ONにすると、いただいたレビュー（評価・感想・写真/動画）をスタッフがオンラインショップの商品ページに代理で掲載させていただきます。お名前はニックネームで表示され、メールアドレスは公開されません。</small></span>' +
+        '</label>' +
+        '<div class="error" id="err" role="alert"></div>' +
+        (BOOT.privacyUrl ? '<p class="privacy"><a href="' + h(BOOT.privacyUrl) + '" target="_blank" rel="noopener">個人情報の取り扱いについて</a></p>' : '') +
+      '</div>' +
+      '<div class="bar"><div class="bar-inner">' +
+        '<div class="bar-info" id="barInfo"></div>' +
+        '<button class="btn" id="submit" type="button" disabled>送信する</button>' +
+      '</div></div>' +
+      '<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-live="polite"><div class="modal">' +
+        '<div class="spinner"></div><b id="ovTitle">送信しています…</b>' +
+        '<div class="progress"><i id="ovBar"></i></div><small id="ovNote">画面を閉じずにお待ちください</small>' +
+      '</div></div>';
+
+    bindForm();
+    updateBar();
+  }
+
+  function cardHtml(p) {
+    var initial = (p.name || '?').replace(/^[（(].*?[）)]/, '').trim().charAt(0) || '★';
+    var stars = '';
+    for (var i = 1; i <= 5; i++) {
+      stars += '<button type="button" class="star" role="radio" aria-checked="false" aria-label="星' + i + '（' + LABELS[i] + '）" data-v="' + i + '">' + STAR_SVG + '</button>';
+    }
+    return '<article class="card" data-id="' + h(p.id) + '" data-name="' + h(p.name.toLowerCase()) + '">' +
+      '<div class="card-head">' +
+        '<div class="thumb">' + (p.image ? '<img src="' + h(p.image) + '" alt="" loading="lazy">' : h(initial)) + '</div>' +
+        '<div class="card-body"><p class="pname">' + h(p.name) + '</p>' +
+          '<div class="stars" role="radiogroup" aria-label="' + h(p.name) + 'の評価">' + stars + '<span class="rate-label">タップで評価</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="detail">' +
+        '<label class="field-label">感想<span class="opt">任意</span>' +
+          '<textarea maxlength="' + MAX_COMMENT + '" data-role="comment" placeholder="使ってみた感想、良かったところ、気になったところなど"></textarea></label>' +
+        '<div class="count" data-role="count">0 / ' + MAX_COMMENT + '</div>' +
+        (BOOT.maxFiles > 0 ?
+          '<span class="field-label">写真・動画<span class="opt">任意・' + BOOT.maxFiles + 'つまで</span></span>' +
+          '<div class="media" data-role="media"></div>' +
+          '<div class="media-note">動画は' + BOOT.maxVideoMb + 'MBまで。写真は自動で軽くしてから送信します。</div>'
+          : '') +
+        '<button type="button" class="btn ghost" data-role="clear" style="margin-top:12px;padding:8px 16px;font-size:12px">この商品の評価を取り消す</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function bindForm() {
+    $all('.card').forEach(function (card) {
+      var id = card.getAttribute('data-id');
+      var starBtns = $all('.star', card);
+      starBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () { setRating(card, +btn.getAttribute('data-v')); });
+        btn.addEventListener('keydown', function (e) {
+          var cur = state.ratings[id] || 0;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setRating(card, Math.min(5, cur + 1)); starBtns[Math.min(5, cur + 1) - 1].focus(); }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setRating(card, Math.max(1, cur - 1)); starBtns[Math.max(1, cur - 1) - 1].focus(); }
+        });
+      });
+      var ta = $('[data-role=comment]', card);
+      ta.addEventListener('input', function () {
+        state.comments[id] = ta.value;
+        $('[data-role=count]', card).textContent = ta.value.length + ' / ' + MAX_COMMENT;
+      });
+      $('[data-role=clear]', card).addEventListener('click', function () { setRating(card, 0); });
+      renderMedia(card);
+    });
+
+    var search = $('#search');
+    if (search) search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      $all('.card').forEach(function (c) {
+        var show = !q || c.getAttribute('data-name').indexOf(q) >= 0 || state.ratings[c.getAttribute('data-id')];
+        c.style.display = show ? '' : 'none';
+      });
+    });
+
+    $('#nickname').addEventListener('input', function (e) { state.nickname = e.target.value; });
+    $('#email').addEventListener('input', function (e) { state.email = e.target.value; });
+    $('#place').addEventListener('input', function (e) { state.place = e.target.value; });
+    $('#consent').addEventListener('change', function (e) {
+      state.consent = e.target.checked;
+      $('#consentBox').classList.toggle('on', state.consent);
+      var tag = $('#nickTag');
+      tag.className = state.consent ? 'req' : 'opt';
+      tag.textContent = state.consent ? '掲載時は必須' : '任意';
+      updateBar();
+    });
+    $('#submit').addEventListener('click', submit);
+  }
+
+  function setRating(card, v) {
+    var id = card.getAttribute('data-id');
+    if (v) state.ratings[id] = v; else delete state.ratings[id];
+    $all('.star', card).forEach(function (s, i) {
+      s.classList.toggle('on', i < v);
+      s.setAttribute('aria-checked', String(i + 1 === v));
+      s.tabIndex = (i + 1 === (v || 1)) ? 0 : -1;
+    });
+    $('.rate-label', card).textContent = v ? LABELS[v] : 'タップで評価';
+    card.classList.toggle('rated', !!v);
+    if (!v) {
+      // 取り消したら入力も破棄
+      state.comments[id] = '';
+      $('[data-role=comment]', card).value = '';
+      $('[data-role=count]', card).textContent = '0 / ' + MAX_COMMENT;
+      (state.files[id] || []).forEach(function (f) { URL.revokeObjectURL(f.url); });
+      state.files[id] = [];
+      renderMedia(card);
+    }
+    updateBar();
+  }
+
+  function renderMedia(card) {
+    var box = $('[data-role=media]', card);
+    if (!box) return;
+    var id = card.getAttribute('data-id');
+    var list = state.files[id] || [];
+    box.innerHTML = list.map(function (f, i) {
+      return '<div class="media-item">' +
+        (f.kind === 'video' ? '<video src="' + f.url + '#t=0.1" muted playsinline preload="metadata"></video><span class="badge">動画</span>' : '<img src="' + f.url + '" alt="">') +
+        '<button type="button" class="rm" data-i="' + i + '" aria-label="削除">×</button></div>';
+    }).join('') + (list.length < BOOT.maxFiles ?
+      '<label class="add-media"><input type="file" accept="image/*,video/*" multiple><span>＋</span>写真・動画</label>' : '');
+
+    $all('.rm', box).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = +btn.getAttribute('data-i');
+        URL.revokeObjectURL(list[i].url);
+        list.splice(i, 1);
+        renderMedia(card);
+      });
+    });
+    var input = $('input[type=file]', box);
+    if (input) input.addEventListener('change', function () {
+      var arr = state.files[id] = state.files[id] || [];
+      var msgs = [];
+      Array.prototype.forEach.call(input.files, function (file) {
+        var kind = /^video\//.test(file.type) ? 'video' : (/^image\//.test(file.type) ? 'image' : '');
+        if (!kind) { msgs.push(file.name + '：画像・動画以外は送れません'); return; }
+        if (arr.length >= BOOT.maxFiles) { msgs.push(BOOT.maxFiles + 'つまで追加できます'); return; }
+        if (kind === 'video' && file.size > BOOT.maxVideoMb * 1024 * 1024) { msgs.push(file.name + '：動画は' + BOOT.maxVideoMb + 'MBまでです'); return; }
+        if (kind === 'image' && file.size > 40 * 1024 * 1024) { msgs.push(file.name + '：画像が大きすぎます'); return; }
+        arr.push({ file: file, url: URL.createObjectURL(file), kind: kind });
+      });
+      showError(msgs.filter(function (m, i) { return msgs.indexOf(m) === i; }).join('\n'));
+      renderMedia(card);
+    });
+  }
+
+  function updateBar() {
+    var n = Object.keys(state.ratings).length;
+    var btn = $('#submit');
+    if (!btn) return;
+    btn.disabled = n === 0;
+    btn.textContent = n ? 'レビューを送信（' + n + '件）' : '送信する';
+    $('#barInfo').innerHTML = n
+      ? '<b>' + n + '件 評価済み</b>' + (state.consent ? 'ショップ掲載OK' : 'ショップには掲載しません')
+      : '<b>★をタップして評価</b>評価した商品だけ送信されます';
+  }
+
+  function showError(msg) {
+    var el = $('#err');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.style.whiteSpace = 'pre-line';
+  }
+
+  // ────────────── 送信処理 ──────────────
+  function overlay(show, title, pct, note) {
+    var o = $('#overlay');
+    o.classList.toggle('show', !!show);
+    if (title) $('#ovTitle').textContent = title;
+    $('#ovBar').style.width = Math.round((pct || 0) * 100) + '%';
+    if (note) $('#ovNote').textContent = note;
+  }
+
+  function submit() {
+    showError('');
+    var ids = Object.keys(state.ratings);
+    if (!ids.length) return;
+    if (state.consent && !state.nickname.trim()) {
+      showError('ショップに掲載する場合はニックネームを入力してください。');
+      $('#nickname').focus();
+      return;
+    }
+    if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) {
+      showError('メールアドレスの形式を確認してください。');
+      $('#email').focus();
+      return;
+    }
+
+    var jobs = [];
+    ids.forEach(function (id) { (state.files[id] || []).forEach(function (f) { jobs.push({ id: id, f: f }); }); });
+
+    $('#submit').disabled = true;
+    overlay(true, jobs.length ? '写真・動画を送信しています…' : '送信しています…', 0, '画面を閉じずにお待ちください');
+
+    var uploaded = {}; // productId -> [fileId]
+    var totalBytes = 0, doneBytes = 0;
+
+    // 画像を先に縮小してから合計サイズを計算
+    Promise.all(jobs.map(function (j) {
+      return (j.f.kind === 'image' ? shrinkImage(j.f.file) : Promise.resolve(j.f.file)).then(function (blob) { j.blob = blob; totalBytes += blob.size; });
+    })).then(function () {
+      return jobs.reduce(function (p, j, idx) {
+        return p.then(function () {
+          $('#ovNote').textContent = (idx + 1) + ' / ' + jobs.length + ' ファイル';
+          return uploadFile(j.blob, j.f.file.name, function (sent) {
+            overlay(true, null, (doneBytes + sent) / Math.max(1, totalBytes) * 0.95);
+          }).then(function (fileId) {
+            doneBytes += j.blob.size;
+            (uploaded[j.id] = uploaded[j.id] || []).push(fileId);
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      overlay(true, '送信しています…', 0.97, 'もう少しです');
+      return run('submitReviews', {
+        brandId: BOOT.brand.id,
+        nickname: state.nickname.trim(),
+        email: state.email.trim(),
+        place: state.place.trim(),
+        consent: state.consent,
+        website: $('#website').value,
+        elapsed: Date.now() - state.startedAt,
+        items: ids.map(function (id) {
+          return { productId: id, rating: state.ratings[id], comment: (state.comments[id] || '').trim(), fileIds: uploaded[id] || [] };
+        })
+      });
+    }).then(function (res) {
+      overlay(false);
+      renderThanks(res.receiptId, ids.length);
+    }).catch(function (e) {
+      overlay(false);
+      $('#submit').disabled = false;
+      showError('送信できませんでした：' + e.message + '\n通信環境をご確認のうえ、もう一度お試しください。');
+      $('#err').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  function shrinkImage(file) {
+    if (/gif|svg/.test(file.type)) return Promise.resolve(file);
+    return loadImage(file).then(function (img) {
+      var w = img.width, hgt = img.height;
+      var scale = Math.min(1, IMG_MAX_EDGE / Math.max(w, hgt));
+      if (scale === 1 && file.size < 1.5 * 1024 * 1024) return file;
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * scale); c.height = Math.round(hgt * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      if (img.close) img.close();
+      return new Promise(function (res) {
+        c.toBlob(function (b) { res(b && b.size < file.size ? b : file); }, 'image/jpeg', 0.85);
+      });
+    }).catch(function () { return file; });
+  }
+
+  function loadImage(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return loadImgEl(file); });
+    }
+    return loadImgEl(file);
+  }
+  function loadImgEl(file) {
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () { URL.revokeObjectURL(url); res(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
+      img.src = url;
+    });
+  }
+
+  function uploadFile(blob, name, onProgress) {
+    var mime = blob.type || 'application/octet-stream';
+    if (mime === 'image/jpeg' && !/\.jpe?g$/i.test(name)) name = name.replace(/\.[^.]+$/, '') + '.jpg';
+    var size = blob.size;
+    var chunk = BOOT.chunkBytes;
+    return run('startUpload', { name: name, mimeType: mime, size: size }).then(function (r) {
+      var offset = 0;
+      function next() {
+        var end = Math.min(size, offset + chunk);
+        return toBase64(blob.slice(offset, end)).then(function (b64) {
+          return withRetry(function () { return run('uploadChunk', r.uploadId, offset, b64); }, 2);
+        }).then(function (res) {
+          onProgress(end);
+          offset = end;
+          if (res.done) return res.fileId;
+          if (offset >= size) throw new Error('アップロードが完了しませんでした');
+          return next();
+        });
+      }
+      return next();
+    });
+  }
+
+  function withRetry(fn, times) {
+    return fn().catch(function (e) {
+      if (times <= 0) throw e;
+      return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return withRetry(fn, times - 1); });
+    });
+  }
+
+  function toBase64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function () { rej(new Error('ファイルを読み込めませんでした')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function renderThanks(receiptId, n) {
+    var b = BOOT.brand;
+    window.scrollTo(0, 0);
+    app.innerHTML =
+      '<div class="wrap"><div class="center">' +
+        '<div class="done-icon" aria-hidden="true">♡</div>' +
+        '<h2>ありがとうございました！</h2>' +
+        '<p>' + n + '件のレビューを受け付けました。</p>' +
+        '<p>' + (state.consent ? '内容を確認のうえ、オンラインショップに掲載させていただきます。' : 'いただいたご意見は商品づくりの参考にさせていただきます。') + '</p>' +
+        '<p class="receipt">受付番号 ' + h(receiptId) + '</p>' +
+        (b.shopUrl ? '<a class="btn" href="' + h(b.shopUrl) + '" target="_top">' + h(b.name) + ' オンラインショップへ</a>' : '') +
+      '</div></div>';
+  }
+
+  // ────────────── 起動 ──────────────
+  if (BOOT.brand) renderForm(); else renderBrandPicker();
+})();
+</script>
+</body>
+</html>
