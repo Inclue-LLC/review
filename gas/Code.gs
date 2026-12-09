@@ -383,7 +383,6 @@ function submitReviews(payload) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('メールアドレスの形式を確認してください。');
   var place = clean_(payload.place, 60);
   var consent = payload.consent === true;
-  if (consent && !nickname) throw new Error('ショップに掲載する場合はニックネームを入力してください。');
 
   var items = Array.isArray(payload.items) ? payload.items : [];
   if (items.length === 0) throw new Error('評価する商品を1つ以上選んでください。');

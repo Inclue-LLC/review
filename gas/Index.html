@@ -201,7 +201,7 @@ var BOOT = <?!= bootJson ?>;
     nickname: '',
     email: '',
     place: '',
-    consent: false,
+    consent: true, // 掲載OKを初期状態でON
     query: '',
     startedAt: Date.now()
   };
@@ -266,7 +266,7 @@ var BOOT = <?!= bootJson ?>;
         '</div>' +
         '<h2 class="section">お客様情報</h2>' +
         '<div class="panel">' +
-          '<label class="field-label" for="nickname">ニックネーム<span class="opt" id="nickTag">任意</span></label>' +
+          '<label class="field-label" for="nickname">ニックネーム<span class="opt">任意</span></label>' +
           '<input type="text" id="nickname" maxlength="40" autocomplete="nickname" placeholder="例）さくら">' +
           '<label class="field-label" for="place">ご購入場所<span class="opt">任意</span></label>' +
           '<input type="text" id="place" maxlength="60" placeholder="例）イベント名、オンラインショップ">' +
@@ -274,8 +274,8 @@ var BOOT = <?!= bootJson ?>;
           '<input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="ご連絡が必要な場合のみ使用">' +
           '<div class="hp" aria-hidden="true"><label>Webサイト<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>' +
         '</div>' +
-        '<label class="consent" id="consentBox">' +
-          '<input type="checkbox" id="consent">' +
+        '<label class="consent on" id="consentBox">' +
+          '<input type="checkbox" id="consent" checked>' +
           '<span class="switch" aria-hidden="true"></span>' +
           '<span><b>オンラインショップへの掲載OK</b>' +
           '<small>いただいたレビュー（評価・感想・写真/動画）をオンラインショップの商品ページに掲載させていただきます。お名前はニックネームで表示され、メールアドレスは公開されません。</small></span>' +
@@ -400,9 +400,6 @@ var BOOT = <?!= bootJson ?>;
     $('#consent').addEventListener('change', function (e) {
       state.consent = e.target.checked;
       $('#consentBox').classList.toggle('on', state.consent);
-      var tag = $('#nickTag');
-      tag.className = state.consent ? 'req' : 'opt';
-      tag.textContent = state.consent ? '掲載時は必須' : '任意';
       updateBar();
     });
     $('#submit').addEventListener('click', submit);
@@ -497,11 +494,6 @@ var BOOT = <?!= bootJson ?>;
     showError('');
     var ids = Object.keys(state.ratings);
     if (!ids.length) return;
-    if (state.consent && !state.nickname.trim()) {
-      showError('ショップに掲載する場合はニックネームを入力してください。');
-      $('#nickname').focus();
-      return;
-    }
     if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) {
       showError('メールアドレスの形式を確認してください。');
       $('#email').focus();
