@@ -38,6 +38,7 @@ var STATUS = {
 };
 
 var DEFAULT_SETTINGS = [
+  ['レビューページURL', '', 'デプロイ画面のウェブアプリURL（…/exec）を貼り付け。QRコードやブランド選択のリンクに使います'],
   ['メディア保存フォルダID', '', '初期設定で自動作成されます'],
   ['CSV出力フォルダID', '', '初期設定で自動作成されます'],
   ['通知メールアドレス', '', '新しいレビューが届いたら通知（空欄なら通知しない／カンマ区切りで複数可）'],
@@ -252,13 +253,14 @@ function safeUrl_(v) {
  * Google Workspace のアカウントで公開すると「/a/会社ドメイン/」入りのURLになり、
  * ログインしていないお客様は開けないため、ドメインなしの一般向けURLに直す。
  */
-function webAppUrl_() {
+function webAppUrl_(settings) {
+  var fixed = settings && safeUrl_(settings['レビューページURL']);
+  if (fixed) return fixed.replace(/\?.*$/, '');
   var url = '';
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
   return url
     .replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/s\//, 'https://script.google.com/macros/s/')
-    .replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//, 'https://script.google.com/macros/s/')
-    .replace(/\/dev$/, '/exec');
+    .replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//, 'https://script.google.com/macros/s/');
 }
 
 // ──────────────────────── Webアプリ ────────────────────────
@@ -271,7 +273,7 @@ function doGet(e) {
   var brand = brands.filter(function (b) { return b.id === brandId; })[0] || null;
 
   var boot = {
-    baseUrl: webAppUrl_(),
+    baseUrl: webAppUrl_(settings),
     brands: brands.map(function (b) { return { id: b.id, name: b.name, color: b.color, logo: b.logo }; }),
     brand: brand,
     products: brand ? getProducts_(ss, brand.id).map(function (p) { return { id: p.id, name: p.name, image: p.image }; }) : [],
@@ -542,7 +544,7 @@ function shareDriveImages() {
 
 function showLinks() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var url = webAppUrl_();
+  var url = webAppUrl_(readSettings_(ss));
   var brands = getBrands_(ss);
   var html;
   if (!url) {
