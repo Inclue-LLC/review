@@ -1,6 +1,6 @@
 /**
  * 店頭・イベント購入者向け 商品レビュー受付
- * ふにゅ / スタジオハヌル / モンモン
+ * ふにゅ / スタジオハヌル / Lovely MongMong
  *
  * Googleスプレッドシートに紐づく Apps Script です。
  * ・Webアプリ（doGet）でブランド別のレビューページを表示
@@ -83,9 +83,9 @@ function setup() {
   var brands = ensureSheet_(ss, SHEET.BRANDS, BRAND_HEADERS);
   if (brands.getLastRow() < 2) {
     brands.getRange(2, 1, 3, BRAND_HEADERS.length).setValues([
-      ['funyu', 'ふにゅ', '#F08FA8', '', 'ご購入ありがとうございます！使い心地を教えてください。', '', true],
-      ['hanul', 'スタジオハヌル', '#5B8FD9', '', '商品の感想をお聞かせください。', '', true],
-      ['monmon', 'モンモン', '#E9A23B', '', 'ご感想をお待ちしています！', '', true]
+      ['funyu', 'ふにゅ', '#F08FA8', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true],
+      ['hanul', 'スタジオハヌル', '#C3A07A', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true],
+      ['mongmong', 'Lovely MongMong', '#9D7FCB', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true]
     ]);
     brands.getRange(2, 7, 3, 1).insertCheckboxes();
   }
@@ -95,7 +95,7 @@ function setup() {
     products.getRange(2, 1, 3, PRODUCT_HEADERS.length).setValues([
       ['funyu', 'funyu-sample-1', '（サンプル）ふにゅ 商品A', '', 'funyu-sample-a', 1, true],
       ['hanul', 'hanul-sample-1', '（サンプル）ハヌル 商品A', '', 'hanul-sample-a', 1, true],
-      ['monmon', 'monmon-sample-1', '（サンプル）モンモン 商品A', '', 'monmon-sample-a', 1, true]
+      ['mongmong', 'mongmong-sample-1', '（サンプル）MongMong 商品A', '', 'mongmong-sample-a', 1, true]
     ]);
     products.getRange(2, 7, 3, 1).insertCheckboxes();
   }

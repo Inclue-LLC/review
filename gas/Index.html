@@ -34,24 +34,16 @@
   .hero {
     background: linear-gradient(160deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 70%, #fff) 100%);
     color: #fff;
-    padding: 36px 20px 64px;
+    padding: 36px 20px 44px;
     text-align: center;
     border-radius: 0 0 32px 32px;
   }
   .hero .logo { max-height: 64px; max-width: 200px; display: block; margin: 0 auto 10px; border-radius: 12px; background: #fff; padding: 6px; }
   .hero h1 { margin: 0; font-size: 26px; letter-spacing: .04em; }
+  .hero h1, .hero p { text-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
   .hero .sub { margin: 4px 0 0; font-size: 13px; opacity: .92; letter-spacing: .1em; }
   .hero p.intro { margin: 14px auto 0; max-width: 460px; font-size: 14px; opacity: .96; white-space: pre-line; }
 
-  .guide {
-    margin: -36px auto 18px; max-width: 720px; position: relative;
-    background: var(--card); border-radius: var(--radius); padding: 14px 16px;
-    box-shadow: 0 6px 24px rgba(60, 40, 20, .08);
-    display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--muted);
-  }
-  .guide .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
-  .guide ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-  .guide li { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; font-size: 12px; line-height: 1.3; }
 
   h2.section { font-size: 15px; margin: 28px 4px 10px; display: flex; align-items: center; gap: 8px; }
   h2.section::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: var(--brand); }
@@ -265,22 +257,17 @@ var BOOT = <?!= bootJson ?>;
         (b.intro ? '<p class="intro">' + h(b.intro) + '</p>' : '') +
       '</header>' +
       '<div class="wrap">' +
-        '<div class="guide"><ol>' +
-          '<li><span class="num">1</span>★をタップ</li>' +
-          '<li><span class="num">2</span>感想・写真<br>（任意）</li>' +
-          '<li><span class="num">3</span>送信</li>' +
-        '</ol></div>' +
         '<h2 class="section">ご購入された商品を評価 <span class="hint">いくつでもOK</span></h2>' +
         (many ? '<input class="search" id="search" type="search" placeholder="商品名で絞り込み" aria-label="商品名で絞り込み">' : '') +
         '<div class="products" id="products">' +
           (BOOT.products.length ? BOOT.products.map(cardHtml).join('') : '<div class="empty">現在レビュー受付中の商品はありません。</div>') +
         '</div>' +
-        '<h2 class="section">あなたについて</h2>' +
+        '<h2 class="section">お客様情報</h2>' +
         '<div class="panel">' +
           '<label class="field-label" for="nickname">ニックネーム<span class="opt" id="nickTag">任意</span></label>' +
           '<input type="text" id="nickname" maxlength="40" autocomplete="nickname" placeholder="例）さくら">' +
           '<label class="field-label" for="place">ご購入場所<span class="opt">任意</span></label>' +
-          '<input type="text" id="place" maxlength="60" placeholder="例）○○百貨店、イベント名">' +
+          '<input type="text" id="place" maxlength="60" placeholder="例）イベント名、オンラインショップ">' +
           '<label class="field-label" for="email">メールアドレス<span class="opt">任意・非公開</span></label>' +
           '<input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="ご連絡が必要な場合のみ使用">' +
           '<div class="hp" aria-hidden="true"><label>Webサイト<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>' +
@@ -289,7 +276,7 @@ var BOOT = <?!= bootJson ?>;
           '<input type="checkbox" id="consent">' +
           '<span class="switch" aria-hidden="true"></span>' +
           '<span><b>オンラインショップへの掲載OK</b>' +
-          '<small>ONにすると、いただいたレビュー（評価・感想・写真/動画）をスタッフがオンラインショップの商品ページに代理で掲載させていただきます。お名前はニックネームで表示され、メールアドレスは公開されません。</small></span>' +
+          '<small>いただいたレビュー（評価・感想・写真/動画）をオンラインショップの商品ページに掲載させていただきます。お名前はニックネームで表示され、メールアドレスは公開されません。</small></span>' +
         '</label>' +
         '<div class="error" id="err" role="alert"></div>' +
         (BOOT.privacyUrl ? '<p class="privacy"><a href="' + h(BOOT.privacyUrl) + '" target="_blank" rel="noopener">個人情報の取り扱いについて</a></p>' : '') +
@@ -299,7 +286,7 @@ var BOOT = <?!= bootJson ?>;
         '<button class="btn" id="submit" type="button" disabled>送信する</button>' +
       '</div></div>' +
       '<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-live="polite"><div class="modal">' +
-        '<div class="spinner"></div><b id="ovTitle">送信しています…</b>' +
+        '<div class="spinner"></div>' +
         '<div class="progress"><i id="ovBar"></i></div><small id="ovNote">画面を閉じずにお待ちください</small>' +
       '</div></div>';
 
@@ -327,7 +314,7 @@ var BOOT = <?!= bootJson ?>;
         (BOOT.maxFiles > 0 ?
           '<span class="field-label">写真・動画<span class="opt">任意・' + BOOT.maxFiles + 'つまで</span></span>' +
           '<div class="media" data-role="media"></div>' +
-          '<div class="media-note">動画は' + BOOT.maxVideoMb + 'MBまで。写真は自動で軽くしてから送信します。</div>'
+          '<div class="media-note">動画は' + BOOT.maxVideoMb + 'MBまで</div>'
           : '') +
         '<button type="button" class="btn ghost" data-role="clear" style="margin-top:12px;padding:8px 16px;font-size:12px">この商品の評価を取り消す</button>' +
       '</div>' +
@@ -350,7 +337,11 @@ var BOOT = <?!= bootJson ?>;
       var id = card.getAttribute('data-id');
       var starBtns = $all('.star', card);
       starBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () { setRating(card, +btn.getAttribute('data-v')); });
+        btn.addEventListener('click', function () {
+          var v = +btn.getAttribute('data-v');
+          // 選択中と同じ星をもう一度押したら評価を外す
+          setRating(card, state.ratings[id] === v ? 0 : v);
+        });
         btn.addEventListener('keydown', function (e) {
           var cur = state.ratings[id] || 0;
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setRating(card, Math.min(5, cur + 1)); starBtns[Math.min(5, cur + 1) - 1].focus(); }
@@ -455,7 +446,7 @@ var BOOT = <?!= bootJson ?>;
     btn.disabled = n === 0;
     btn.textContent = n ? 'レビューを送信（' + n + '件）' : '送信する';
     $('#barInfo').innerHTML = n
-      ? '<b>' + n + '件 評価済み</b>' + (state.consent ? 'ショップ掲載OK' : 'ショップには掲載しません')
+      ? '<b>' + n + '件 評価済み</b>' + (state.consent ? 'ショップ掲載OK' : 'ショップ掲載なし')
       : '<b>★をタップして評価</b>評価した商品だけ送信されます';
   }
 
@@ -470,7 +461,6 @@ var BOOT = <?!= bootJson ?>;
   function overlay(show, title, pct, note) {
     var o = $('#overlay');
     o.classList.toggle('show', !!show);
-    if (title) $('#ovTitle').textContent = title;
     $('#ovBar').style.width = Math.round((pct || 0) * 100) + '%';
     if (note) $('#ovNote').textContent = note;
   }
@@ -494,7 +484,7 @@ var BOOT = <?!= bootJson ?>;
     ids.forEach(function (id) { (state.files[id] || []).forEach(function (f) { jobs.push({ id: id, f: f }); }); });
 
     $('#submit').disabled = true;
-    overlay(true, jobs.length ? '写真・動画を送信しています…' : '送信しています…', 0, '画面を閉じずにお待ちください');
+    overlay(true, null, 0, '画面を閉じずにお待ちください');
 
     var uploaded = {}; // productId -> [fileId]
     var totalBytes = 0, doneBytes = 0;
@@ -515,7 +505,7 @@ var BOOT = <?!= bootJson ?>;
         });
       }, Promise.resolve());
     }).then(function () {
-      overlay(true, '送信しています…', 0.97, 'もう少しです');
+      overlay(true, null, 0.97, 'もう少しです');
       return run('submitReviews', {
         brandId: BOOT.brand.id,
         nickname: state.nickname.trim(),
