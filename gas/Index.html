@@ -525,7 +525,7 @@ var BOOT = <?!= bootJson ?>;
         });
       }, Promise.resolve());
     }).then(function () {
-      overlay(true, null, 0.97, 'もう少しです');
+      overlay(true, null, 0.97, '画面を閉じずにお待ちください');
       return run('submitReviews', {
         brandId: BOOT.brand.id,
         nickname: state.nickname.trim(),
