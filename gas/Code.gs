@@ -85,7 +85,7 @@ function setup() {
   if (brands.getLastRow() < 2) {
     brands.getRange(2, 1, 3, BRAND_HEADERS.length).setValues([
       ['funyu', 'ふにゅ', '#F08FA8', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true],
-      ['hanul', 'スタジオハヌル', '#C3A07A', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true],
+      ['haneul', 'スタジオハヌル', '#C3A07A', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true],
       ['mongmong', 'Lovely MongMong', '#9D7FCB', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true]
     ]);
     brands.getRange(2, 7, 3, 1).insertCheckboxes();
@@ -95,7 +95,7 @@ function setup() {
   if (products.getLastRow() < 2) {
     products.getRange(2, 1, 3, PRODUCT_HEADERS.length).setValues([
       ['funyu', 'funyu-sample-1', '（サンプル）ふにゅ 商品A', '', 'funyu-sample-a', 1, true],
-      ['hanul', 'hanul-sample-1', '（サンプル）ハヌル 商品A', '', 'hanul-sample-a', 1, true],
+      ['haneul', 'haneul-sample-1', '（サンプル）ハヌル 商品A', '', 'haneul-sample-a', 1, true],
       ['mongmong', 'mongmong-sample-1', '（サンプル）MongMong 商品A', '', 'mongmong-sample-a', 1, true]
     ]);
     products.getRange(2, 7, 3, 1).insertCheckboxes();

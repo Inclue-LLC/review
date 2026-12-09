@@ -37,7 +37,7 @@ Googleスプレッドシート + Apps Script だけで動くので、サーバ�
 7. **「商品」シート** に商品を登録（サンプル行は消してOK）
    | 列 | 内容 |
    |---|---|
-   | ブランドID | `funyu` / `hanul` / `mongmong`（ブランドシートと同じ） |
+   | ブランドID | `funyu` / `haneul` / `mongmong`（ブランドシートと同じ） |
    | 商品ID | 社内で分かる一意のID（例：`funyu-plush-m`） |
    | 商品名 | ページに表示される名前 |
    | 商品画像URL | Shopifyの商品画像URL、または **Googleドライブの共有リンク**（下記参照） |
