@@ -62,6 +62,8 @@
   .card-head { display: flex; gap: 14px; padding: 12px; align-items: center; }
   .thumb { flex: none; width: 84px; height: 84px; border-radius: 14px; background: var(--brand-soft); object-fit: cover; display: grid; place-items: center; color: var(--brand); font-size: 28px; font-weight: 700; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .ph { display: block; max-width: 100%; padding: 5px; text-align: center; line-height: 1.2; font-size: 20px; letter-spacing: .02em; }
+  .thumb .ph span { display: block; white-space: nowrap; }
   .card-body { flex: 1; min-width: 0; }
   .pname { font-weight: 700; font-size: 15px; line-height: 1.4; margin: 0 0 6px; word-break: break-word; }
   .stars { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
@@ -295,14 +297,13 @@ var BOOT = <?!= bootJson ?>;
   }
 
   function cardHtml(p) {
-    var initial = (p.name || '?').replace(/^[（(].*?[）)]/, '').trim().charAt(0) || '★';
     var stars = '';
     for (var i = 1; i <= 5; i++) {
       stars += '<button type="button" class="star" role="radio" aria-checked="false" aria-label="星' + i + '（' + LABELS[i] + '）" data-v="' + i + '">' + STAR_SVG + '</button>';
     }
     return '<article class="card" data-id="' + h(p.id) + '" data-name="' + h(p.name.toLowerCase()) + '">' +
       '<div class="card-head">' +
-        '<div class="thumb" data-initial="' + h(initial) + '">' + (p.image ? '<img src="' + h(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : h(initial)) + '</div>' +
+        '<div class="thumb">' + (p.image ? '<img src="' + h(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : placeholderHtml(p.name)) + '</div>' +
         '<div class="card-body"><p class="pname">' + h(p.name) + '</p>' +
           '<div class="stars" role="radiogroup" aria-label="' + h(p.name) + 'の評価">' + stars + '<span class="rate-label">タップで評価</span></div>' +
         '</div>' +
@@ -321,14 +322,40 @@ var BOOT = <?!= bootJson ?>;
     '</article>';
   }
 
+  // 画像がない商品は、四角の中に商品名を表示（スペースで改行）
+  function placeholderHtml(name) {
+    var lines = String(name || '').trim().split(/[ \u3000]+/).filter(String);
+    if (!lines.length) lines = ['★'];
+    return '<span class="ph">' + lines.map(function (l) { return '<span>' + h(l) + '</span>'; }).join('') + '</span>';
+  }
+
+  // 四角に収まるまで文字を小さくする
+  function fitText(el) {
+    if (!el) return;
+    var box = el.parentNode;
+    var w = box.clientWidth, hgt = box.clientHeight;
+    if (!w || !hgt) return;
+    var size = 22;
+    el.style.fontSize = size + 'px';
+    while (size > 6 && (el.scrollWidth > w || el.offsetHeight > hgt)) {
+      size -= 0.5;
+      el.style.fontSize = size + 'px';
+    }
+  }
+  function fitAll() { $all('.thumb .ph').forEach(fitText); }
+
   function bindForm() {
-    // 画像が読み込めないとき（リンク違い・共有設定なし）は頭文字を表示
+    // 画像が読み込めないとき（リンク違い・共有設定なし）は商品名を表示
     $all('.thumb img').forEach(function (img) {
       img.addEventListener('error', function () {
         var t = img.parentNode;
-        t.textContent = t.getAttribute('data-initial');
+        var name = $('.pname', t.parentNode).textContent;
+        t.innerHTML = placeholderHtml(name);
+        fitText($('.ph', t));
       });
     });
+    fitAll();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
     $all('.hero .logo').forEach(function (img) {
       img.addEventListener('error', function () { img.remove(); });
     });
@@ -364,6 +391,7 @@ var BOOT = <?!= bootJson ?>;
         var show = !q || c.getAttribute('data-name').indexOf(q) >= 0 || state.ratings[c.getAttribute('data-id')];
         c.style.display = show ? '' : 'none';
       });
+      fitAll();
     });
 
     $('#nickname').addEventListener('input', function (e) { state.nickname = e.target.value; });
