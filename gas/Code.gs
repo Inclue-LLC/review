@@ -83,9 +83,9 @@ function setup() {
   var brands = ensureSheet_(ss, SHEET.BRANDS, BRAND_HEADERS);
   if (brands.getLastRow() < 2) {
     brands.getRange(2, 1, 3, BRAND_HEADERS.length).setValues([
-      ['funyu', 'ふにゅ', '#F08FA8', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true],
-      ['hanul', 'スタジオハヌル', '#C3A07A', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true],
-      ['mongmong', 'Lovely MongMong', '#9D7FCB', '', 'ご購入ありがとうございます！商品の感想を教えてください。', '', true]
+      ['funyu', 'ふにゅ', '#F08FA8', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true],
+      ['hanul', 'スタジオハヌル', '#C3A07A', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true],
+      ['mongmong', 'Lovely MongMong', '#9D7FCB', '', 'ご購入ありがとうございます！\n商品の感想を教えてください。', '', true]
     ]);
     brands.getRange(2, 7, 3, 1).insertCheckboxes();
   }
