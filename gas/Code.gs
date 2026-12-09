@@ -247,8 +247,18 @@ function safeUrl_(v) {
   return /^https:\/\//i.test(s) ? s : '';
 }
 
+/**
+ * WebアプリのURL。
+ * Google Workspace のアカウントで公開すると「/a/会社ドメイン/」入りのURLになり、
+ * ログインしていないお客様は開けないため、ドメインなしの一般向けURLに直す。
+ */
 function webAppUrl_() {
-  try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
+  var url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
+  return url
+    .replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/s\//, 'https://script.google.com/macros/s/')
+    .replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//, 'https://script.google.com/macros/s/')
+    .replace(/\/dev$/, '/exec');
 }
 
 // ──────────────────────── Webアプリ ────────────────────────
