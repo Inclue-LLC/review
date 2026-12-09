@@ -628,7 +628,7 @@ var BOOT = <?!= bootJson ?>;
         '<div class="done-icon" aria-hidden="true">♡</div>' +
         '<h2>ありがとうございました！</h2>' +
         '<p>' + n + '件のレビューを受け付けました。</p>' +
-        '<p>' + (state.consent ? '内容を確認のうえ、オンラインショップに掲載させていただきます。' : 'いただいたご意見は商品づくりの参考にさせていただきます。') + '</p>' +
+        '<p>' + (state.consent ? '内容を確認のうえ、オンラインショップに<br>掲載させていただきます。' : 'いただいたご意見は商品づくりの参考にさせていただきます。') + '</p>' +
         '<p class="receipt">受付番号 ' + h(receiptId) + '</p>' +
         (b.shopUrl ? '<a class="btn" href="' + h(b.shopUrl) + '" target="_top">' + h(b.name) + ' オンラインショップへ</a>' : '') +
       '</div></div>';
